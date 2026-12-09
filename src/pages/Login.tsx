@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import Logo from "../Logo";
 import { useAuth } from "../auth/useAuth";
 
 export default function Login() {
@@ -30,7 +31,7 @@ export default function Login() {
   const tag = mode === "in" ? "Sign in to manage your places." : mode === "up" ? "One account for owners, managers, cleaners and tenants." : "We'll email you a link to choose a new password.";
   return (
     <form onSubmit={submit} className="auth card">
-      <div className="logo" aria-hidden>🏢</div>
+      <Logo size={56} />
       <h2 style={{ textAlign: "center" }}>{title}</h2>
       <p className="tag">{tag}</p>
       {mode === "up" && (<><label htmlFor="name">Your name</label><input id="name" value={name} onChange={(e) => setName(e.target.value)} required /></>)}

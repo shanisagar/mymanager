@@ -57,7 +57,8 @@ ul.list li:nth-child(2) { animation-delay: .04s } ul.list li:nth-child(3) { anim
 .empty p { color: var(--muted); margin: 6px 0 16px; }
 
 .auth { max-width: 420px; margin: 8vh auto 0; }
-.auth .logo { width: 56px; height: 56px; font-size: 28px; border-radius: 18px; margin: 0 auto 16px; }
+.auth .logo { display: block; margin: 0 auto 16px; filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--brand) 35%, transparent)); }
+.topbar .logo { filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--brand) 35%, transparent)); }
 .auth h1 { text-align: center; font-size: 1.9rem; } .auth .tag { text-align: center; color: var(--muted); margin: 0 0 8px; }
 
 .spinner { width: 28px; height: 28px; margin: 0 auto 10px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: spin .8s linear infinite; }

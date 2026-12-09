@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import Logo from "./Logo";
 import { isConfigured } from "./lib/supabase";
 import AuthProvider from "./auth/AuthProvider";
 import { useAuth } from "./auth/useAuth";
@@ -14,7 +15,7 @@ function TopBar() {
   const { user, signOut } = useAuth();
   return (
     <header className="topbar">
-      <div className="brand"><span className="logo" aria-hidden>🏢</span><span>My Manager</span></div>
+      <div className="brand"><Logo /><span>Unitly</span></div>
       {user && <div className="me"><span>{(user.user_metadata?.name as string | undefined) ?? user.email}</span><button className="ghost" onClick={signOut}>Sign out</button></div>}
     </header>
   );
@@ -38,7 +39,7 @@ export default function App() {
   if (!isConfigured) {
     return (
       <main>
-        <header className="topbar"><div className="brand"><span className="logo" aria-hidden>🏢</span><span>My Manager</span></div></header>
+        <header className="topbar"><div className="brand"><Logo /><span>Unitly</span></div></header>
         <div className="card center">
           <h2>Almost there</h2>
           <p className="muted">The app isn't connected to its database yet. The owner needs to add the Supabase URL and key (see the README).</p>
