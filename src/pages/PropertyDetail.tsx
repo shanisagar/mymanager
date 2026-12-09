@@ -1,0 +1,50 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useParams } from "react-router-dom";
+import { isSuperAdmin, myRoles } from "../data/memberships";
+import { createUnit, listProperties, listUnits } from "../data/properties";
+import type { Property, Unit } from "../data/types";
+
+export default function PropertyDetail() {
+  const { id = "" } = useParams();
+  const [property, setProperty] = useState<Property | null>(null);
+  const [units, setUnits] = useState<Unit[]>([]);
+  const [canEdit, setCanEdit] = useState(false);
+  const [label, setLabel] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    listProperties().then((ps) => setProperty(ps.find((p) => p.id === id) ?? null)).catch((e: Error) => setError(e.message));
+    listUnits(id).then(setUnits).catch((e: Error) => setError(e.message));
+    Promise.all([myRoles(), isSuperAdmin()]).then(([roles, sa]) =>
+      setCanEdit(sa || roles.some((r) => r.propertyId === id && (r.role === "owner" || r.role === "manager"))))
+      .catch(() => setCanEdit(false));
+  }, [id]);
+
+  async function add(e: FormEvent) {
+    e.preventDefault();
+    try {
+      const u = await createUnit(id, label);
+      setUnits((x) => [...x, u]);
+      setLabel("");
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not add"); }
+  }
+
+  return (
+    <section>
+      <p><Link to="/">← All properties</Link></p>
+      <h2>{property?.name ?? "Property"}</h2>
+      {error && <p className="error" role="alert">{error}</p>}
+      <ul className="list">
+        {units.map((u) => (<li key={u.id}>{canEdit ? <Link to={`/p/${id}/u/${u.id}`}>{u.label}</Link> : u.label}</li>))}
+      </ul>
+      {units.length === 0 && <p className="muted">No units yet.</p>}
+      {canEdit && (
+        <form onSubmit={add}>
+          <label htmlFor="ulabel">Unit name</label>
+          <input id="ulabel" value={label} onChange={(e) => setLabel(e.target.value)} required />
+          <p><button type="submit">Add unit</button></p>
+        </form>
+      )}
+    </section>
+  );
+}
