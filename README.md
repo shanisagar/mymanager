@@ -1,4 +1,4 @@
-# Unitly
+# Caretaka
 
 Apartment management for owners, managers, cleaners and tenants. Plan: `docs/superpowers/plans/`.
 
