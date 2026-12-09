@@ -18,12 +18,21 @@ beforeEach(() => {
   vi.mocked(props.listUnits).mockResolvedValue([{ id: "u1", property_id: "pA", label: "1A" }]);
 });
 
-test("owner home lists all properties", async () => {
-  vi.mocked(mem.myRoles).mockResolvedValue([{ propertyId: "pA", role: "owner", unitId: null }, { propertyId: "pB", role: "owner", unitId: null }]);
+test("manager home lists their properties and cannot add properties", async () => {
+  vi.mocked(mem.myRoles).mockResolvedValue([{ propertyId: "pA", role: "manager", unitId: null }, { propertyId: "pB", role: "manager", unitId: null }]);
   show();
   expect(await screen.findByText("Block A")).toBeInTheDocument();
   expect(screen.getByText("Block B")).toBeInTheDocument();
-  expect(await screen.findByRole("button", { name: /add property/i })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /add (your first )?property/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /admin overview/i })).not.toBeInTheDocument();
+});
+
+test("owner home shows the property for viewing, with no add button", async () => {
+  vi.mocked(mem.myRoles).mockResolvedValue([{ propertyId: "pA", role: "owner", unitId: null }]);
+  vi.mocked(props.listProperties).mockResolvedValue([A]);
+  show();
+  expect(await screen.findByText("Block A")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /add (your first )?property/i })).not.toBeInTheDocument();
 });
 
 test("super admin home lists every property and shows a Super admin label", async () => {
@@ -32,6 +41,8 @@ test("super admin home lists every property and shows a Super admin label", asyn
   show();
   expect(await screen.findByText("Block B")).toBeInTheDocument();
   expect(screen.getByText(/super admin/i)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /admin overview/i })).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: /add property/i })).toBeInTheDocument();
 });
 
 test("tenant home shows only their unit and no add buttons", async () => {
@@ -43,10 +54,10 @@ test("tenant home shows only their unit and no add buttons", async () => {
   expect(screen.queryByText("Block B")).not.toBeInTheDocument();
 });
 
-test('person with no memberships sees "Ask your owner for an invite link"', async () => {
+test("person with no memberships is told to ask for an invite and cannot create a property", async () => {
   vi.mocked(mem.myRoles).mockResolvedValue([]);
   vi.mocked(props.listProperties).mockResolvedValue([]);
   show();
-  expect(await screen.findByText(/ask your owner for an invite link/i)).toBeInTheDocument();
-  expect(await screen.findByRole("button", { name: /add your first property/i })).toBeInTheDocument();
+  expect((await screen.findAllByText(/ask your administrator for an invite link/i)).length).toBeGreaterThan(0);
+  expect(screen.queryByRole("button", { name: /add (your first )?property/i })).not.toBeInTheDocument();
 });

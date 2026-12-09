@@ -69,3 +69,9 @@ ul.list li:nth-child(2) { animation-delay: .04s } ul.list li:nth-child(3) { anim
 @keyframes shimmer { to { background-position: -200% 0 } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (min-width: 700px) { main { padding-top: 12px; } }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.stat { background: var(--card); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: grid; gap: 2px; text-align: center; }
+.stat b { font-size: 1.8rem; letter-spacing: -.03em; background: linear-gradient(135deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat span { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.chip + .chip { margin-left: 6px; }

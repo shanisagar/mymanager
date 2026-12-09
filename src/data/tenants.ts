@@ -18,7 +18,7 @@ export async function addTenant(propertyId: string, unitId: string, t: NewTenant
 }
 
 /** Creates an invite and returns the full link to send. */
-export async function createInvite(propertyId: string, role: Exclude<Role, "owner">, tenantId?: string): Promise<string> {
+export async function createInvite(propertyId: string, role: Role, tenantId?: string): Promise<string> {
   const row = unwrap(await supabase.from("invites").insert([{ property_id: propertyId, role, ...(tenantId ? { tenant_id: tenantId } : {}) }])
     .select("token").single()) as { token: string };
   return `${location.origin}${location.pathname}#/invite/${row.token}`;

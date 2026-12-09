@@ -62,3 +62,9 @@ Rent collection and payments, lease documents with e-signature, accounting, nati
 
 ## Next step
 Send me the empty repo. I'll start Phase 1 there, in a plan broken into small tasks.
+
+## Update 2026-12-09: roles v2 (agreed with the owner)
+- Super admin creates properties, assigns managers, and has an overview of all properties, managers and tenants.
+- Manager has full control of their assigned properties (units, tenants, cleaners, other managers, removing people, editing the property) and cannot see other managers' properties.
+- Owner is an optional view-only role.
+- Self sign-up for property creation is switched off.

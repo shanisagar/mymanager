@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { isSuperAdmin, myRoles, type MyRole } from "../data/memberships";
 import { listProperties, listUnits } from "../data/properties";
 import type { Property, Unit } from "../data/types";
@@ -39,11 +40,11 @@ export default function Home() {
   const { roles, sa } = state;
 
   if (!sa && roles.length > 0 && roles.every((r) => r.role === "tenant")) return <TenantHome roles={roles} />;
-  const canAdd = sa || roles.length === 0 || roles.some((r) => r.role === "owner");
+  const canAdd = sa;
   return (
     <>
-      {sa && <p><span className="chip ok">Super admin — you can see everything</span></p>}
-      {!sa && roles.length === 0 && <p className="muted">Starting out? Add your property. Joining someone else's? Ask your owner for an invite link.</p>}
+      {sa && <div className="row"><span className="chip ok">Super admin — you can see everything</span><Link to="/admin">Admin overview →</Link></div>}
+      {!sa && roles.length === 0 && <p className="muted">Ask your administrator for an invite link to join a property.</p>}
       <Properties canAdd={canAdd} />
     </>
   );

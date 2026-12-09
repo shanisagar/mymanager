@@ -38,3 +38,40 @@ export async function addUser(db: Db, name: string): Promise<string> {
   );
   return r.rows[0].id;
 }
+
+export interface Fx {
+  admin: string; owner: string; mgrA: string; mgrB: string; cleaner: string; dual: string; tenantB: string; stranger: string;
+  propA: string; propB: string; unit1: string; unit2: string; unitB: string; tinaId: string; bobId: string;
+}
+
+/**
+ * Standard world. Block A: owner (view-only), manager mgrA, cleaner, tenants dual (unit 1A) and tenantB (unit 1B).
+ * Block B: manager mgrB, and `dual` is also its manager. `stranger` belongs nowhere. Only `admin` is a super admin.
+ */
+export async function fixture(db: Db): Promise<Fx> {
+  const f = {} as Fx;
+  for (const n of ["admin", "owner", "mgrA", "mgrB", "cleaner", "dual", "tenantB", "stranger"] as const) f[n] = await addUser(db, n);
+  await db.exec("reset role");
+  await db.query("insert into super_admins(user_id) values ($1)", [f.admin]);
+  await db.as(f.admin);
+  const id = async (sql: string, args: unknown[] = []) => (await db.query<{ id: string }>(sql, args)).rows[0].id;
+  f.propA = await id("select create_property('Block A','1 Main St') id");
+  f.propB = await id("select create_property('Block B','2 Side St') id");
+  f.unit1 = await id("insert into units(property_id,label) values ($1,'1A') returning id", [f.propA]);
+  f.unit2 = await id("insert into units(property_id,label) values ($1,'1B') returning id", [f.propA]);
+  f.unitB = await id("insert into units(property_id,label) values ($1,'B1') returning id", [f.propB]);
+  f.tinaId = await id("insert into tenants(property_id,unit_id,name,user_id) values ($1,$2,'Tina',$3) returning id", [f.propA, f.unit1, f.dual]);
+  await db.query("insert into tenants(property_id,unit_id,name,user_id) values ($1,$2,'Tom',$3)", [f.propA, f.unit2, f.tenantB]);
+  f.bobId = await id("insert into tenants(property_id,unit_id,name) values ($1,$2,'Bob') returning id", [f.propB, f.unitB]);
+  await db.exec("reset role");
+  const join = (p: string, u: string, role: string, unit: string | null = null) =>
+    db.query("insert into memberships(property_id,user_id,role,unit_id) values ($1,$2,$3,$4)", [p, u, role, unit]);
+  await join(f.propA, f.owner, "owner");
+  await join(f.propA, f.mgrA, "manager");
+  await join(f.propA, f.cleaner, "cleaner");
+  await join(f.propA, f.dual, "tenant", f.unit1);
+  await join(f.propA, f.tenantB, "tenant", f.unit2);
+  await join(f.propB, f.mgrB, "manager");
+  await join(f.propB, f.dual, "manager");
+  return f;
+}

@@ -31,7 +31,7 @@ export default function Properties({ canAdd }: { canAdd: boolean }) {
       {items.length === 0 && !adding && (
         <Empty icon="🏠" title="No properties yet">
           {canAdd ? <button onClick={() => setAdding(true)}>Add your first property</button>
-            : <p>Nothing here yet. Ask your owner for an invite link.</p>}
+            : <p>Nothing here yet. Ask your administrator for an invite link.</p>}
         </Empty>
       )}
       <ul className="list">

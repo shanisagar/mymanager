@@ -9,6 +9,7 @@ import AcceptInvite from "./pages/AcceptInvite";
 import PropertyDetail from "./pages/PropertyDetail";
 import Home from "./pages/Home";
 import SetNewPassword from "./pages/SetNewPassword";
+import Admin from "./pages/Admin";
 import Tenants from "./pages/Tenants";
 
 function TopBar() {
@@ -30,6 +31,7 @@ function Routed() {
       <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
       <Route path="/p/:id" element={<RequireAuth><PropertyDetail /></RequireAuth>} />
       <Route path="/p/:id/u/:unitId" element={<RequireAuth><Tenants /></RequireAuth>} />
+      <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
       <Route path="/invite/:token" element={<RequireAuth><AcceptInvite /></RequireAuth>} />
     </Routes>
   );
