@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Avatar, Empty } from "../components";
 import { Link, useParams } from "react-router-dom";
 import { isSuperAdmin, myRoles } from "../data/memberships";
 import { createInvite } from "../data/tenants";
@@ -44,11 +45,11 @@ export default function PropertyDetail() {
       <h2>{property?.name ?? "Property"}</h2>
       {error && <p className="error" role="alert">{error}</p>}
       <ul className="list">
-        {units.map((u) => (<li key={u.id}>{canEdit ? <Link to={`/p/${id}/u/${u.id}`}>{u.label}</Link> : u.label}</li>))}
+        {units.map((u) => (<li key={u.id}><div className="item"><Avatar name={u.label} icon="🚪" />{canEdit ? <Link to={`/p/${id}/u/${u.id}`}>{u.label}</Link> : <strong>{u.label}</strong>}</div></li>))}
       </ul>
-      {units.length === 0 && <p className="muted">No units yet.</p>}
+      {units.length === 0 && <Empty icon="🚪" title="No units yet">{canEdit && <p>Add the first flat or room below.</p>}</Empty>}
       {canEdit && (
-        <form onSubmit={add}>
+        <form onSubmit={add} className="card">
           <label htmlFor="ulabel">Unit name</label>
           <input id="ulabel" value={label} onChange={(e) => setLabel(e.target.value)} required />
           <p><button type="submit">Add unit</button></p>

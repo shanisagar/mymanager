@@ -21,7 +21,8 @@ begin
   end if;
   if inv.role = 'tenant' then
     if inv.tenant_id is null then raise exception 'invalid invite'; end if;
-    select * into t from tenants where id = inv.tenant_id;
+    select * into t from tenants where id = inv.tenant_id and property_id = inv.property_id;
+    if not found then raise exception 'invalid invite'; end if;
     insert into memberships(property_id, user_id, role, unit_id) values (inv.property_id, auth.uid(), 'tenant', t.unit_id);
     update tenants set user_id = auth.uid() where id = inv.tenant_id;
   else

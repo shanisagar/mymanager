@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Avatar, Empty, Skeletons } from "../components";
 import { Link } from "react-router-dom";
 import { createProperty, listProperties } from "../data/properties";
 import type { Property } from "../data/types";
@@ -22,22 +23,23 @@ export default function Properties({ canAdd }: { canAdd: boolean }) {
     } catch (err) { setError(err instanceof Error ? err.message : "Could not add"); }
   }
 
-  if (!items) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+  if (!items) return error ? <p className="error">{error}</p> : <Skeletons />;
   return (
     <section>
       <h2>Properties</h2>
       {error && <p className="error" role="alert">{error}</p>}
       {items.length === 0 && !adding && (
-        canAdd
-          ? <button onClick={() => setAdding(true)}>Add your first property</button>
-          : <p className="muted">Nothing here yet. Ask your owner for an invite link.</p>
+        <Empty icon="🏠" title="No properties yet">
+          {canAdd ? <button onClick={() => setAdding(true)}>Add your first property</button>
+            : <p>Nothing here yet. Ask your owner for an invite link.</p>}
+        </Empty>
       )}
       <ul className="list">
-        {items.map((p) => (<li key={p.id}><Link to={`/p/${p.id}`}>{p.name}</Link><div className="muted">{p.address}</div></li>))}
+        {items.map((p) => (<li key={p.id}><div className="item"><Avatar name={p.name} icon="🏢" /><div><Link to={`/p/${p.id}`}>{p.name}</Link><div className="muted">{p.address}</div></div></div></li>))}
       </ul>
       {canAdd && items.length > 0 && !adding && <button onClick={() => setAdding(true)}>Add property</button>}
       {adding && (
-        <form onSubmit={add}>
+        <form onSubmit={add} className="card">
           <label htmlFor="pname">Property name</label>
           <input id="pname" value={name} onChange={(e) => setName(e.target.value)} required />
           <label htmlFor="paddr">Address</label>

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Avatar, Empty } from "../components";
 import { Link, useParams } from "react-router-dom";
 import { addTenant, createInvite, listTenants } from "../data/tenants";
 import type { Tenant } from "../data/types";
@@ -38,11 +39,11 @@ export default function Tenants() {
       <p><Link to={`/p/${id}`}>← Back to units</Link></p>
       <h2>Tenants</h2>
       {error && <p className="error" role="alert">{error}</p>}
-      {tenants.length === 0 && <p className="muted">No tenants here yet. Add the first one below.</p>}
+      {tenants.length === 0 && <Empty icon="🙋" title="No tenants here yet"><p>Add the first one below — a name is enough.</p></Empty>}
       <ul className="list">
         {tenants.map((t) => (
           <li key={t.id}>
-            <div className="row"><strong>{t.name}</strong>
+            <div className="row"><div className="item"><Avatar name={t.name} /><strong>{t.name}</strong></div>
               {t.user_id ? <span className="chip ok">Joined</span> : <span className="chip">Not joined</span>}</div>
             <div className="muted">{[t.phone, t.email].filter(Boolean).join(" · ")}</div>
             {!t.user_id && <button className="secondary" onClick={() => invite(t)}>Create invite link</button>}

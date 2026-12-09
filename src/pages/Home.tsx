@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { isSuperAdmin, myRoles, type MyRole } from "../data/memberships";
 import { listProperties, listUnits } from "../data/properties";
 import type { Property, Unit } from "../data/types";
+import { Avatar, Skeletons } from "../components";
 import Properties from "./Properties";
 
 function TenantHome({ roles }: { roles: MyRole[] }) {
@@ -13,13 +14,13 @@ function TenantHome({ roles }: { roles: MyRole[] }) {
       setRows(await Promise.all(mine.map(async (property) => ({ property, units: await listUnits(property.id) }))));
     })().catch(() => setRows([]));
   }, [roles]);
-  if (!rows) return <p className="muted">Loading…</p>;
+  if (!rows) return <Skeletons n={1} />;
   return (
     <section>
-      <h2>Your home</h2>
+      <div className="hero"><h2>Welcome home 👋</h2><p>Here is your place.</p></div>
       <ul className="list">
         {rows.flatMap(({ property, units }) => units.map((u) => (
-          <li key={u.id}><strong>{property.name}</strong><div>Unit {u.label}</div><div className="muted">{property.address}</div></li>
+          <li key={u.id}><div className="item"><Avatar name={u.label} icon="🏠" /><div><strong>{property.name}</strong><div>Unit {u.label}</div></div></div><div className="muted">{property.address}</div></li>
         )))}
       </ul>
     </section>
@@ -34,7 +35,7 @@ export default function Home() {
   }, []);
 
   if (error) return <p className="error" role="alert">{error}</p>;
-  if (!state) return <p className="muted">Loading…</p>;
+  if (!state) return <Skeletons />;
   const { roles, sa } = state;
 
   if (!sa && roles.length > 0 && roles.every((r) => r.role === "tenant")) return <TenantHome roles={roles} />;

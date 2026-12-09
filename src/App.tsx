@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import AuthProvider from "./auth/AuthProvider";
+import { useAuth } from "./auth/useAuth";
 import RequireAuth from "./auth/RequireAuth";
 import Login from "./pages/Login";
 import AcceptInvite from "./pages/AcceptInvite";
@@ -7,11 +8,21 @@ import PropertyDetail from "./pages/PropertyDetail";
 import Home from "./pages/Home";
 import Tenants from "./pages/Tenants";
 
+function TopBar() {
+  const { user, signOut } = useAuth();
+  return (
+    <header className="topbar">
+      <div className="brand"><span className="logo" aria-hidden>🏢</span><span>My Manager</span></div>
+      {user && <div className="me"><span>{(user.user_metadata?.name as string | undefined) ?? user.email}</span><button className="ghost" onClick={signOut}>Sign out</button></div>}
+    </header>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <main>
-        <h1>My Manager</h1>
+        <TopBar />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />

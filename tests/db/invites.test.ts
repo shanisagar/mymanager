@@ -71,3 +71,16 @@ test("a signed-out caller cannot accept", async () => {
   await db.as(null);
   await expect(db.query("select accept_invite($1)", [token])).rejects.toThrow();
 });
+
+test("an invite naming a tenant from another property is rejected", async () => {
+  await db.as(other);
+  const uB = (await one<{ id: string }>("insert into units(property_id,label) values ($1,'B1') returning id", [propB])).id;
+  const tB = (await one<{ id: string }>("insert into tenants(property_id,unit_id,name) values ($1,$2,'Bob') returning id", [propB, uB])).id;
+  await db.as(owner);
+  const bad = (await one<{ token: string }>("insert into invites(property_id,tenant_id,role) values ($1,$2,'tenant') returning token", [propA, tB])).token;
+  await db.as(guest);
+  await expect(db.query("select accept_invite($1)", [bad])).rejects.toThrow(/invalid/);
+  await db.exec("reset role");
+  expect((await db.query("select * from memberships where user_id=$1", [guest])).rows).toHaveLength(0);
+  expect((await one<{ user_id: string | null }>("select user_id from tenants where id=$1", [tB])).user_id).toBeNull();
+});

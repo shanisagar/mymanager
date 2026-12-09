@@ -23,7 +23,7 @@ test("owner home lists all properties", async () => {
   show();
   expect(await screen.findByText("Block A")).toBeInTheDocument();
   expect(screen.getByText("Block B")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /add property/i })).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: /add property/i })).toBeInTheDocument();
 });
 
 test("super admin home lists every property and shows a Super admin label", async () => {
@@ -48,5 +48,5 @@ test('person with no memberships sees "Ask your owner for an invite link"', asyn
   vi.mocked(props.listProperties).mockResolvedValue([]);
   show();
   expect(await screen.findByText(/ask your owner for an invite link/i)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /add your first property/i })).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: /add your first property/i })).toBeInTheDocument();
 });
