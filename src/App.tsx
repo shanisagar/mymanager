@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import { isConfigured } from "./lib/supabase";
 import AuthProvider from "./auth/AuthProvider";
 import { useAuth } from "./auth/useAuth";
 import RequireAuth from "./auth/RequireAuth";
@@ -19,6 +20,17 @@ function TopBar() {
 }
 
 export default function App() {
+  if (!isConfigured) {
+    return (
+      <main>
+        <header className="topbar"><div className="brand"><span className="logo" aria-hidden>🏢</span><span>My Manager</span></div></header>
+        <div className="card center">
+          <h2>Almost there</h2>
+          <p className="muted">The app isn't connected to its database yet. The owner needs to add the Supabase URL and key (see the README).</p>
+        </div>
+      </main>
+    );
+  }
   return (
     <AuthProvider>
       <main>
