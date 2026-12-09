@@ -1,0 +1,49 @@
+import { useEffect, useState } from "react";
+import { isSuperAdmin, myRoles, type MyRole } from "../data/memberships";
+import { listProperties, listUnits } from "../data/properties";
+import type { Property, Unit } from "../data/types";
+import Properties from "./Properties";
+
+function TenantHome({ roles }: { roles: MyRole[] }) {
+  const [rows, setRows] = useState<{ property: Property; units: Unit[] }[] | null>(null);
+  useEffect(() => {
+    (async () => {
+      const props = await listProperties();
+      const mine = props.filter((p) => roles.some((r) => r.propertyId === p.id));
+      setRows(await Promise.all(mine.map(async (property) => ({ property, units: await listUnits(property.id) }))));
+    })().catch(() => setRows([]));
+  }, [roles]);
+  if (!rows) return <p className="muted">Loading…</p>;
+  return (
+    <section>
+      <h2>Your home</h2>
+      <ul className="list">
+        {rows.flatMap(({ property, units }) => units.map((u) => (
+          <li key={u.id}><strong>{property.name}</strong><div>Unit {u.label}</div><div className="muted">{property.address}</div></li>
+        )))}
+      </ul>
+    </section>
+  );
+}
+
+export default function Home() {
+  const [state, setState] = useState<{ roles: MyRole[]; sa: boolean } | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    Promise.all([myRoles(), isSuperAdmin()]).then(([roles, sa]) => setState({ roles, sa })).catch((e: Error) => setError(e.message));
+  }, []);
+
+  if (error) return <p className="error" role="alert">{error}</p>;
+  if (!state) return <p className="muted">Loading…</p>;
+  const { roles, sa } = state;
+
+  if (!sa && roles.length > 0 && roles.every((r) => r.role === "tenant")) return <TenantHome roles={roles} />;
+  const canAdd = sa || roles.length === 0 || roles.some((r) => r.role === "owner");
+  return (
+    <>
+      {sa && <p><span className="chip ok">Super admin — you can see everything</span></p>}
+      {!sa && roles.length === 0 && <p className="muted">Starting out? Add your property. Joining someone else's? Ask your owner for an invite link.</p>}
+      <Properties canAdd={canAdd} />
+    </>
+  );
+}

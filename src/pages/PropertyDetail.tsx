@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { isSuperAdmin, myRoles } from "../data/memberships";
+import { createInvite } from "../data/tenants";
 import { createUnit, listProperties, listUnits } from "../data/properties";
 import type { Property, Unit } from "../data/types";
 
@@ -9,6 +10,8 @@ export default function PropertyDetail() {
   const [property, setProperty] = useState<Property | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
   const [canEdit, setCanEdit] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
+  const [staffLink, setStaffLink] = useState("");
   const [label, setLabel] = useState("");
   const [error, setError] = useState("");
 
@@ -16,7 +19,8 @@ export default function PropertyDetail() {
     listProperties().then((ps) => setProperty(ps.find((p) => p.id === id) ?? null)).catch((e: Error) => setError(e.message));
     listUnits(id).then(setUnits).catch((e: Error) => setError(e.message));
     Promise.all([myRoles(), isSuperAdmin()]).then(([roles, sa]) =>
-      setCanEdit(sa || roles.some((r) => r.propertyId === id && (r.role === "owner" || r.role === "manager"))))
+      { setCanEdit(sa || roles.some((r) => r.propertyId === id && (r.role === "owner" || r.role === "manager")));
+        setIsOwner(sa || roles.some((r) => r.propertyId === id && r.role === "owner")); })
       .catch(() => setCanEdit(false));
   }, [id]);
 
@@ -27,6 +31,11 @@ export default function PropertyDetail() {
       setUnits((x) => [...x, u]);
       setLabel("");
     } catch (err) { setError(err instanceof Error ? err.message : "Could not add"); }
+  }
+
+  async function inviteStaff(role: "manager" | "cleaner") {
+    try { setStaffLink(await createInvite(id, role)); }
+    catch (err) { setError(err instanceof Error ? err.message : "Could not create invite"); }
   }
 
   return (
@@ -44,6 +53,16 @@ export default function PropertyDetail() {
           <input id="ulabel" value={label} onChange={(e) => setLabel(e.target.value)} required />
           <p><button type="submit">Add unit</button></p>
         </form>
+      )}
+      {canEdit && (
+        <div className="card">
+          <h3>Invite staff</h3>
+          <div className="row">
+            {isOwner && <button className="secondary" onClick={() => inviteStaff("manager")}>Invite manager</button>}
+            <button className="secondary" onClick={() => inviteStaff("cleaner")}>Invite cleaner</button>
+          </div>
+          {staffLink && <p className="invite"><input readOnly value={staffLink} aria-label="Staff invite link" onFocus={(e) => e.currentTarget.select()} /></p>}
+        </div>
       )}
     </section>
   );
