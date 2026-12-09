@@ -6,19 +6,24 @@ import { AuthContext, type AuthValue } from "./useAuth";
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
       setLoading(false);
     });
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
+      setUser(session?.user ?? null);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
   const value = useMemo<AuthValue>(() => ({
     user,
     loading,
+    recovering,
     async signIn(email, password) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
@@ -30,7 +35,16 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     async signOut() {
       await supabase.auth.signOut();
     },
-  }), [user, loading]);
+    async requestPasswordReset(email) {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}${location.pathname}` });
+      if (error) throw error;
+    },
+    async updatePassword(password) {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      setRecovering(false);
+    },
+  }), [user, loading, recovering]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

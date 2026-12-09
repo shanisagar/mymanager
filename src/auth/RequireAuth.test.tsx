@@ -17,7 +17,7 @@ function setup() {
     </MemoryRouter>,
   );
 }
-const base = { signIn: vi.fn(), signUp: vi.fn(), signOut: vi.fn() };
+const base = { recovering: false, signIn: vi.fn(), signUp: vi.fn(), signOut: vi.fn(), requestPasswordReset: vi.fn(), updatePassword: vi.fn() };
 
 test("redirects to /login when signed out", () => {
   mocked.mockReturnValue({ ...base, user: null, loading: false });

@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import AcceptInvite from "./pages/AcceptInvite";
 import PropertyDetail from "./pages/PropertyDetail";
 import Home from "./pages/Home";
+import SetNewPassword from "./pages/SetNewPassword";
 import Tenants from "./pages/Tenants";
 
 function TopBar() {
@@ -16,6 +17,20 @@ function TopBar() {
       <div className="brand"><span className="logo" aria-hidden>🏢</span><span>My Manager</span></div>
       {user && <div className="me"><span>{(user.user_metadata?.name as string | undefined) ?? user.email}</span><button className="ghost" onClick={signOut}>Sign out</button></div>}
     </header>
+  );
+}
+
+function Routed() {
+  const { recovering } = useAuth();
+  if (recovering) return <SetNewPassword />;
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
+      <Route path="/p/:id" element={<RequireAuth><PropertyDetail /></RequireAuth>} />
+      <Route path="/p/:id/u/:unitId" element={<RequireAuth><Tenants /></RequireAuth>} />
+      <Route path="/invite/:token" element={<RequireAuth><AcceptInvite /></RequireAuth>} />
+    </Routes>
   );
 }
 
@@ -35,13 +50,7 @@ export default function App() {
     <AuthProvider>
       <main>
         <TopBar />
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
-          <Route path="/p/:id" element={<RequireAuth><PropertyDetail /></RequireAuth>} />
-          <Route path="/p/:id/u/:unitId" element={<RequireAuth><Tenants /></RequireAuth>} />
-          <Route path="/invite/:token" element={<RequireAuth><AcceptInvite /></RequireAuth>} />
-        </Routes>
+        <Routed />
       </main>
     </AuthProvider>
   );
