@@ -1,6 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const SHIM = `
 create role anon nologin; create role authenticated nologin;
@@ -16,7 +17,7 @@ export type Db = PGlite & { as(userId: string | null): Promise<void> };
 export async function newDb(upTo = 99): Promise<Db> {
   const db = new PGlite() as Db;
   await db.exec(SHIM);
-  const dir = join(__dirname, "../../supabase/migrations");
+  const dir = join(fileURLToPath(new URL(".", import.meta.url)), "../../supabase/migrations");
   for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().slice(0, upTo)) {
     await db.exec(readFileSync(join(dir, f), "utf8"));
   }
