@@ -12,6 +12,7 @@
 
 ## Global Constraints
 
+- A super admin (table `super_admins`, added by hand in the SQL editor) sees and can change everything; nobody can grant it from the app.
 - Roles are exactly: `owner`, `manager`, `cleaner`, `tenant`.
 - Every record belongs to a property; access is decided by `memberships` rows, never by a role stored on the profile.
 - Owners and managers can add a tenant by name before that person has a login.
@@ -114,7 +115,7 @@
 - [ ] **Step 1: Write failing DB tests** in `tests/db/invites.test.ts`: `accept_invite creates a tenant membership and links tenants.user_id`, `second use of the same token fails and creates no second membership`, `expired token fails`, `token for another property gives no access to this one`.
 - [ ] **Step 2: Write failing client tests:** `addTenant inserts a tenant with only a name`, `createInvite returns a URL ending in the token`.
 - [ ] **Step 3: Run, confirm failure.**
-- [ ] **Step 4: Implement** `accept_invite` in a new migration `0002_invites.sql` (security definer, single transaction, sets `used_at`), the client functions, and the pages. Invite expiry is 14 days.
+- [ ] **Step 4: Implement** `accept_invite` in a new migration `0003_invites.sql` (security definer, single transaction, sets `used_at`), the client functions, and the pages. Invite expiry is 14 days.
 - [ ] **Step 5: Run** tests; pass.
 - [ ] **Step 6: Commit** `feat: tenants and invites`.
 
@@ -127,9 +128,9 @@
 
 **Interfaces:**
 - Consumes: `listProperties`, `listUnits`.
-- Produces: `myRoles(): Promise<{ propertyId: string; role: Role; unitId: string | null }[]>`, `type Role = "owner" | "manager" | "cleaner" | "tenant"`.
+- Produces: `isSuperAdmin(): Promise<boolean>` (calls rpc `is_super_admin`); `myRoles(): Promise<{ propertyId: string; role: Role; unitId: string | null }[]>`, `type Role = "owner" | "manager" | "cleaner" | "tenant"`.
 
-- [ ] **Step 1: Write failing tests:** `owner home lists all properties`, `tenant home shows only their unit and no add buttons`, `person with no memberships sees "Ask your owner for an invite link"`.
+- [ ] **Step 1: Write failing tests:** `owner home lists all properties`, `super admin home lists every property and shows a "Super admin" label`, `tenant home shows only their unit and no add buttons`, `person with no memberships sees "Ask your owner for an invite link"`.
 - [ ] **Step 2: Run, confirm failure.**
 - [ ] **Step 3: Implement** the home page choosing its view from `myRoles()`. Add "invite manager" and "invite cleaner" on the property page, reusing the invite function with a `role` argument.
 - [ ] **Step 4: Run** `npm test && npm run build`; both pass.
@@ -137,7 +138,7 @@
 
 ### Task 7: Hosting and first run
 
-- [ ] **Step 1:** Create the Supabase project (owner does this), run `0001` and `0002` in the SQL editor, put the URL and anon key in GitHub repository variables.
+- [ ] **Step 1:** Create the Supabase project (owner does this), run `0001`, `0002` and `0003` in the SQL editor, put the URL and anon key in GitHub repository variables.
 - [ ] **Step 2:** Add a deploy workflow to GitHub Pages or Cloudflare Pages (owner picks) that builds with those variables.
 - [ ] **Step 3:** Manual check on a phone: sign up as owner, add a property, a unit and a tenant, copy the invite link, open it in a private window, sign up as the tenant, confirm only that unit is visible.
 - [ ] **Step 4: Commit** `ci: deploy workflow`.

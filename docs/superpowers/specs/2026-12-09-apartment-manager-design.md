@@ -8,6 +8,7 @@ One login-based web app to run apartments. Owners and managers handle many apart
 ## Roles and access
 | Role | Sees | Can do |
 |---|---|---|
+| Super admin | Everything, across all owners and apartments | Everything. Set up by hand in the database, never from the app. |
 | Owner | All their apartments, units, tenants, people | Everything. Add or remove managers, cleaners and tenants. |
 | Manager | Apartments the owner assigns | Inspections, maintenance, chat, tenants. No billing or removing the owner. |
 | Cleaner | Only their assigned units and tasks | Tick off tasks, upload before/after photos and videos. |
